@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="2" author="dev">
+        <sql>
+            CREATE TABLE batches (
+                id BIGSERIAL PRIMARY KEY,
+                user_id BIGINT NOT NULL REFERENCES users(id),
+                name TEXT,
+                deleted BOOLEAN DEFAULT false
+            );
+
+            CREATE TABLE original_photos (
+                id BIGSERIAL PRIMARY KEY,
+                batch_id BIGINT NOT NULL REFERENCES batches(id),
+                filename TEXT NOT NULL,
+                file_path TEXT NOT NULL,
+                size BIGINT
+            );
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

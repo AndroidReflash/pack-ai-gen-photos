@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="3" author="dev">
+        <sql>
+            CREATE TABLE processing_jobs (
+                id BIGSERIAL PRIMARY KEY,
+                batch_id BIGINT REFERENCES batches(id),
+                prompt_snapshot TEXT NOT NULL,
+                mode TEXT NOT NULL CHECK (mode IN ('sequential', 'parallel')),
+                total_photos INTEGER,
+                status TEXT NOT NULL CHECK (status IN ('pending', 'running', 'completed', 'partial', 'failed')),
+                error_message TEXT
+            );
+
+            CREATE TABLE processed_photos (
+                id BIGSERIAL PRIMARY KEY,
+                original_photo_id BIGINT NOT NULL REFERENCES original_photos(id),
+                job_id BIGINT NOT NULL REFERENCES processing_jobs(id),
+                project_id BIGINT NOT NULL REFERENCES projects(id),
+                processed_file_path TEXT,
+                thumbnail_file_path TEXT,
+                success BOOLEAN NOT NULL,
+                size BIGINT
+            );
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>
